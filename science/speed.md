@@ -43,7 +43,7 @@ By [closure and averaging](model.md#reversal-and-averaging) it suffices to consi
 | $`2d\le u\le 2L`$ | The sender receives no return and the receiver emits no reflection. |
 | $`2L\le u\le U`$ | The return empties the sender. The last forward radiation is absorbed. |
 
-In the middle interval, $`A+B=M=1-H`$ and $`B'=p\le\min(A,B)`$. At its midpoint $`A=B=M/2`$. The receiver's population can grow at most exponentially. Hence for $`Y=B(2d)/A(2d)`$,
+In the middle interval, $`A+B=M=1-H`$ and $`B'=p\le\min(A,B)`$. At its midpoint $`A=B=M/2`$. The receiver's population can grow at most exponentially. If the interval has zero length, the midpoint equality still holds by reversal. Hence for $`Y=B(2d)/A(2d)`$,
 
 ```math
 \frac{M}{2}\le B(2d)e^{L-d},

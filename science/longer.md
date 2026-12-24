@@ -43,7 +43,7 @@ At fixed $`t`$ on II the derivative $`\partial_\alpha x(t)=-V`$. Indeed, differe
 =-U+(c-\ell)V-\frac{E-1}{D}\frac{w+DV}{D-1}\lt0 .
 ```
 
-Here $`c-\ell\lt e^{-\ell}`$ and $`E\gt1`$. The one-sided formulas agree as I disappears. This proves the claimed bracket and uniqueness of $`\alpha_{\min}`$.
+Here $`(c-\ell)e^\ell\le c\lt\log 2\lt1`$ since $`(c-\ell)e^\ell`$ decreases with $`\ell`$ for fixed $`c\lt1`$, and $`E\gt1`$. The one-sided formulas agree as I disappears. This proves the claimed bracket and uniqueness of $`\alpha_{\min}`$.
 
 ### The join equation and the receiver cap
 

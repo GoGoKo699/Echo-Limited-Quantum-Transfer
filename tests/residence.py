@@ -2,6 +2,7 @@
 
     python3 tests/residence.py
     python3 tests/residence.py 0.55 4
+    python3 tests/residence.py --deadline 1 5
 
 Positional arguments are the dimensionless half-width d and penalty alpha.
 The calculation uses A(2d) = 1 internally and reports unit-input quantities.
@@ -67,21 +68,37 @@ class Fold:
             b = a*exp(t)*(self.w + (t - expm1(-t))/self.alpha)
             h = a*(1 + exp(t))/self.alpha
             return b, h, b + h, exp(-t/2)/b
+        # Use a difference from the first switch. Directly subtracting
+        # gamma from a nearly equal term loses the small terminal weight.
+        delta = min(t, self.c) - self.ell
+        x = self.x_ell + delta
+        if self.ell > 0:
+            C = 1 + self.alpha*self.w + self.ell
+            diff = expm1(delta)*(C + delta) + delta*(1 - C/self.x_ell)
+            lam = (1/self.x_ell + exp(self.ell)*diff/x)/a0
+        else:
+            lam = exp(min(t, self.c))*(1 + self.alpha*self.w + min(t, self.c))/(a0*x) - gamma
         if t <= self.c:
-            x = self.x_ell + (t - self.ell)
-            lam = exp(t)*(1 + self.alpha*self.w + t)/(a0*x) - gamma
             return a*x, a*(1 - x), a, lam
         # Integrate (b^2)' = a^2 - h^2 exactly on III.
         u = t - self.c
         xc = self.x_ell + (self.c - self.ell)
         y = exp(self.d - self.c)*(xc**2 - expm1(-u) - expm1(u)/self.D**2)
-        return sqrt(y), a*exp(u)/self.D, a, exp(self.c)*self.D/a0 - gamma
+        return sqrt(y), a*exp(u)/self.D, a, lam
 
     def weights(self, t):
         b, h, _, lam = self.fields(t)
-        eta = lam + self.alpha*exp(-self.d/2) - exp(t/2)/h
-        # 1 - m = h/(b+h), including on the rising part of the pulse.
-        return eta, lam - eta*h/(b+h)
+        # On I the sender constraint is slack. On III the receiver
+        # constraint is slack. Use exact zeros to avoid cancellation.
+        if t < self.ell or self.ell == self.d:
+            return lam*(1 + b/h), 0.0
+        if t > self.c:
+            return 0.0, lam
+        a0 = exp(self.d/2)
+        x = self.x_ell + (t - self.ell)
+        factor = 2 + self.alpha*self.w + t
+        eta = exp(t)*((1-x)*factor - 1)/(a0*x*(1-x))
+        return eta, (exp(t)*factor - self.alpha)/a0
 
     def integral(self, func):
         return quad(func, 0, self.d, points=[self.ell, self.c],
@@ -111,7 +128,7 @@ def solve_fold(d, alpha):
 
     if matching(0.5) > 1e-14:
         raise ValueError("No bracket in [0, 1/2] for this pair. Try a larger alpha.")
-    w = 0.5 if matching(0.5) >= 0 else brentq(matching, 0, 0.5, xtol=1e-15)
+    w = 0.5 if matching(0.5) >= 0 else brentq(matching, 0, 0.5, xtol=1e-25)
     return make_fold(d, alpha, w)
 
 
@@ -150,9 +167,9 @@ def verify(p):
     # Check the populations by direct integration of both power balances.
     gain = p.integral(lambda t: p.fields(t)[2]**2 - p.fields(t)[1]**2)
     early_energy = p.integral(lambda t: early(t)**2)
-    error = max(abs(p.tail(0) - p.w), abs(bound - terminal),
+    error = max(abs(p.tail(0) - p.w), abs(bound - terminal)/max(1, abs(terminal), abs(p.alpha*exp(-d/2)*J)),
                 abs(gain + p.fields(0)[0]**2 - R),
-                abs(source(0) + early_energy - (1 + R + 2*J)),
+                abs(source(0) + early_energy - (1 + R + 2*J))/(1+R+2*J),
                 abs(2*R*exp(L - d) - (1 + R)))
     if p.ell == d:
         W = expm1(2*d)/2 + d*exp(d)
@@ -166,12 +183,54 @@ def verify(p):
             t = min(right, left + (right - left)*i/32)
             b, h, f, _ = p.fields(t)
             eta, F = p.weights(t)
-            error = max(error, f*f - source(t), abs(f-h) - b,
-                        early(t)**2 - source(0), -eta, -F,
-                        abs(F*(exp(d-t) - f*f)), abs(eta*(f-h-b)))
+            # Scale slackness tests by the largest local term, with
+            # a unit floor, as the folded multipliers can be large.
+            scale = max(1, abs(eta), abs(F), p.alpha*exp(-d/2))
+            error = max(error, (f*f - source(t))/source(t), abs(f-h) - b,
+                        early(t)**2/source(0) - 1, -eta/scale, -F/scale,
+                        abs(F*(exp(d-t) - f*f))/(scale*exp(d-t)),
+                        abs(eta*(f-h-b))/(scale*max(f, h, b, 1)))
     if not isfinite(error) or error >= TOL:
         raise AssertionError(f"Residual {error:.3g} for {p}")
     return Result(L, R, H, error)
+
+
+def at_deadline(L, flights):
+    """Solve the two nested scalar equations. Moderate binary64 parameter range."""
+    if not (THRESHOLD <= L <= 10 and 3 < flights <= 5):
+        raise ValueError("Use log(2) <= L <= 10 and 3 < T/t0 <= 5 for this numerical inversion.")
+    d = L*(flights - 3)/2
+    target = exp(d-L)/(2 - exp(d-L))
+    lo = 0.0
+    if d > THRESHOLD:
+        # At the lower bracket the join is at w = 1/2. Choose the
+        # nonpositive side in case the numerical switch lands just outside.
+        negative = 4*d*exp(d)
+        for _ in range(70):
+            test = (lo + negative)/2
+            if make_fold(d, test, 0.5).tail(0) > 0.5:
+                lo = test
+            else:
+                negative = test
+        lo = negative
+
+    def difference(alpha):
+        return solve_fold(d, alpha).fields(d)[0]**2 - target
+
+    gap = difference(lo)
+    if gap < -2e-12*target:
+        raise ValueError("Deadline earlier than the minimum. Check tests/transfer.py.")
+    if abs(gap) <= 2e-12*target:
+        penalty = lo
+    else:
+        hi = max(1.0, 2*lo)
+        while difference(hi) > 0:
+            hi *= 2
+        penalty = brentq(difference, lo, hi, xtol=1e-14)
+    fold = solve_fold(d, penalty)
+    if abs(verify(fold).L - L) > TOL:
+        raise ArithmeticError("Insufficient accuracy in deadline inversion.")
+    return fold
 
 
 def regression():
@@ -191,6 +250,11 @@ def regression():
     tip = verify(solve_fold(THRESHOLD, 0))
     if abs(tip.H - 1/3) > TOL or abs(tip.L - THRESHOLD) > TOL:
         raise AssertionError("Five-transit endpoint")
+    for L, flights, expected in [(THRESHOLD, 5, 1/3), (1, 5, 0.084363708498),
+                                 (2, 5, 0.011990818998), (1, 4, None), (5, 3.2, None)]:
+        result = verify(at_deadline(L, flights))
+        if expected is not None and abs(result.H - expected) > TOL:
+            raise AssertionError("Deadline inversion")
     print("All residence checks passed.")
 
 
@@ -198,16 +262,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("d", nargs="?", type=float, help="half the scaled delay beyond three flights")
     parser.add_argument("alpha", nargs="?", type=float, help="nonnegative return penalty")
+    parser.add_argument("--deadline", type=float, nargs=2, metavar=("L", "FLIGHTS"),
+                        help="compute the optimum at a specified L and T/t0")
     args = parser.parse_args()
-    if args.d is None:
+    if args.d is None and args.deadline is None:
         regression()
         return
-    if args.alpha is None:
+    if args.deadline and args.d is not None:
+        parser.error("Specify a deadline or a pulse, not both.")
+    if not args.deadline and args.alpha is None:
         parser.error("Supply both d and alpha, or neither to run the checks.")
     try:
-        p = solve_fold(args.d, args.alpha)
+        p = at_deadline(*args.deadline) if args.deadline else solve_fold(args.d, args.alpha)
         result = verify(p)
-    except (ValueError, OverflowError, ZeroDivisionError) as exc:
+    except (ValueError, ArithmeticError) as exc:
         parser.error(str(exc))
     L, H = result.L, result.H
     print(f"d = {p.d:.12g}    alpha = {p.alpha:.12g}    w = {p.w:.12g}")

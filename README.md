@@ -23,7 +23,11 @@ The table rounds the [exact law](science/speed.md). At large $`\kappa t_0`$ the 
 T_{\min}-3t_0\sim\frac{e^{-\kappa t_0/2}}{\sqrt 2\,\kappa}.
 ```
 
-[Deng et al.](references/RELATED_WORK.md#deng) established the strict three-flight limit and a necessary margin using the sender rate. The two-port result here gives the finite optimum above threshold, controls that attain it, and the minimum time-integrated population in the line for every feasible deadline through five flights. **At threshold, one third of the energy must return**, giving an integrated population of $`5t_0/3`$.
+[Deng et al.](references/RELATED_WORK.md#deng) established the strict three-flight limit and a necessary margin using the sender rate. The two-port result here gives the finite optimum at and above threshold, controls that attain it, and the minimum time-integrated population in the line for every feasible deadline through five flights. **At threshold, one third of the energy must return**, giving an integrated population of $`5t_0/3`$.
+
+![Sender, in-flight and receiver populations over five flights at threshold](science/threshold.svg)
+
+*At threshold the sender empties at four flights. The receiver collects the last field one flight later. The orange area is the [integrated population](science/pulses.md#the-five-flight-example) in units of one flight.*
 
 ## Read the science
 
@@ -41,9 +45,10 @@ With Python, NumPy and SciPy installed, run these commands from the repository r
 python3 tests/transfer.py 1
 python3 tests/transfer.py
 python3 tests/residence.py
+python3 tests/residence.py --deadline 1 5
 ```
 
-The first command solves the unit-rate example. The other two check propagation and the optimization formulas. The [verification guide](verification/README.md) explains the tolerances and limitations.
+The first command solves the unit-rate example. The middle two check propagation and the optimization formulas. The last finds the minimum occupation at the same rate if five flights are available. The [verification guide](verification/README.md) explains the tolerances and limitations.
 
 ## Scope
 

@@ -31,7 +31,7 @@ X'=Q-P,\qquad (\sqrt P-\sqrt Q)^2\le X .
 
 The first relation expresses conservation. The second follows from the reverse triangle inequality and the rate cap. It is convex in the three nonnegative variables since the geometric mean is concave.
 
-**Realization lemma.** Conversely, take nonnegative powers and absolutely continuous nonnegative populations satisfying these relations almost everywhere, the delays and the given initial and final conditions. Use positive real field phases and set
+**Realization lemma.** Conversely, take nonnegative powers and absolutely continuous nonnegative populations satisfying these relations almost everywhere, the delays and the given initial and final conditions. Choose all fields real and nonnegative and set
 
 ```math
 a=\sqrt X,\qquad

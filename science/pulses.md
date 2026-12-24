@@ -77,3 +77,20 @@ Read the square roots of the resulting powers with positive phase. In scaled uni
 Use zero at vanishing population and outside the prescribed intervals. Multiply by $`\sqrt{\kappa}`$ and divide the clocks by $`\kappa`$ to obtain physical amplitudes and times. These expressions are bounded by the [realization lemma](model.md#an-exact-description-by-powers).
 
 At $`L=1`$ the solution has $`d\simeq0.384040`$, $`c\simeq0.349583`$. The last part of the receiver's first interval runs below its cap. The total time is about $`3.768079t_0`$. Use [the verification guide](../verification/README.md) to compute other examples.
+
+## The five-flight example
+
+Set $`L=d=\log 2`$. In physical normalization, write $`f=\sqrt p`$ and $`g=\sqrt q`$ on the retarded clock. Over the first interval the formulas reduce to
+
+```math
+\begin{aligned}
+0\le u\le L:\quad & f^2=e^u/3,\qquad g^2=e^{-u}/3,\\
+L\le u\le 2L:\quad & f^2=2/(3z),\qquad g^2=z/6,\quad z=e^{u-L}.
+\end{aligned}
+```
+
+Each half returns energy $`1/6`$. At retarded time $`2L`$ both endpoint populations are $`1/3`$. In laboratory time this pairs the sender at two flights with the receiver at three flights. At the **same laboratory time**, two flights after launch, the receiver has reached only $`1/6`$, leaving $`1/2`$ in the line. Integrate the power balances for the first interval and reflect them for the last to recover the following curves.
+
+![Populations on one laboratory clock](threshold.svg)
+
+The area under the in-flight curve is $`5/3`$ in flight units. The [residence proof](residence.md) shows why every protocol meeting this deadline must incur at least that much occupation.
