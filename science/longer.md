@@ -1,6 +1,6 @@
 # Longer deadlines in the first echo window
 
-Continue from the [three-piece pulse and optimality inequality](residence.md#compute-the-pulse). The switch parameter D`$ below has the same meaning as on that page.
+Continue from the [three-piece pulse and optimality inequality](residence.md#compute-the-pulse). The switch parameter $`D`$ below has the same meaning as on that page.
 
 For every finite $`\log 2\lt d\le L`$, the same three pieces give the minimum at $`\kappa T=3L+2d`$. In this range start the search at a **positive** penalty $`\alpha_{\min}`$. Define
 
