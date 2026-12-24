@@ -1,0 +1,19 @@
+# Echo-limited quantum transfer
+
+> Sharp time and occupation bounds for a qubit crossing a vacuum, lossless, dispersionless line with two bounded passive ports.
+
+## Where to begin
+
+- [Overview](README.md) gives the threshold, rate examples and a plot on one physical clock.
+- [Learning guide](learning/README.md) connects the input-output equations of Clerk et al. to the delayed single-excitation model.
+- [Milestones](learning/milestones.md) follows the question through ten background steps and twenty steps in the proof.
+
+## Scientific routes
+
+- [Model](science/model.md) fixes phase, timing, power conventions, closure and allowed control rates. Averaging is in powers. A rate cap does not constrain switching speed.
+- [Speed](science/speed.md) gives the exact inversion for L = kappa times one-way time at or above ln 2. Below ln 2 it excludes perfect transfer through five flights. The later optimum remains open.
+- [Pulses](science/pulses.md) reconstructs controls and explains the five-flight example. Its folded normalization sets A(d) to one before converting to a unit input.
+- [Residence](science/residence.md) instead sets A(2d) to one in the three-piece proof. H counts returned energy. The integrated line population is t0 times (1+2H).
+- [Longer windows](science/longer.md) supplies the positive lower bracket for d above ln 2, still through five flights.
+- [Related work](references/RELATED_WORK.md) distinguishes the inherited three-flight obstruction from the two-port result. See also [BibTeX](references/sources.bib).
+- [Verification](verification/README.md) describes numerical checks, the fixed-deadline solver and figure regeneration. The analytic bounds govern optimality.
